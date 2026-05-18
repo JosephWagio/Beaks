@@ -1368,10 +1368,10 @@
 
         <!-- Desktop links -->
         <ul class="nav-links" id="desktopLinks">
-            <li><a href="#showcase" onclick="showPage('home')" id="nl-artwork">Artwork</a></li>
-            <li><a href="#collection" onclick="showPage('home')" id="nl-collection">Collection</a></li>
-            <li><a href="#" onclick="showPage('founder')" id="nl-founder">Founder</a></li>
-            <li><a href="#links" onclick="showPage('home')" id="nl-links">Links</a></li>
+            <li><a href="#showcase" onclick="navigateHome('showcase', event)" id="nl-artwork">Artwork</a></li>
+            <li><a href="#collection" onclick="navigateHome('collection', event)" id="nl-collection">Collection</a></li>
+            <li><a href="#" onclick="showPage('founder'); return false;" id="nl-founder">Founder</a></li>
+            <li><a href="#links" onclick="navigateHome('links', event)" id="nl-links">Links</a></li>
         </ul>
 
         <!-- Hamburger button -->
@@ -1382,11 +1382,11 @@
 
     <!-- Mobile overlay -->
     <div class="nav-overlay" id="mobileMenu" role="dialog" aria-label="Navigation menu">
-        <a href="#" onclick="mobileNav('home')">Home</a>
-        <a href="#showcase" onclick="mobileNav('home')">Artwork</a>
-        <a href="#collection" onclick="mobileNav('home')">Collection</a>
-        <a href="#" onclick="mobileNav('founder')">Founder</a>
-        <a href="#links" onclick="mobileNav('home')">Links</a>
+        <a href="#" onclick="mobileNav('home', null, event)">Home</a>
+        <a href="#showcase" onclick="mobileNav('home', 'showcase', event)">Artwork</a>
+        <a href="#collection" onclick="mobileNav('home', 'collection', event)">Collection</a>
+        <a href="#" onclick="mobileNav('founder', null, event)">Founder</a>
+        <a href="#links" onclick="mobileNav('home', 'links', event)">Links</a>
     </div>
 
     <!-- ═══════════════ HOME PAGE ═══════════════ -->
@@ -1762,11 +1762,25 @@
 
     <script>
         // ── Page switching ──────────────────────────────────────────────
-        function showPage(name) {
+        function showPage(name, targetId) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById('page-' + name).classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'instant' });
             closeMobileMenu();
+
+            if (name === 'home' && targetId) {
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateHome(targetId, event) {
+            event.preventDefault();
+            showPage('home', targetId);
         }
 
         // ── Mobile nav ──────────────────────────────────────────────────
@@ -1787,10 +1801,11 @@
             document.body.style.overflow = '';
         }
 
-        function mobileNav(page) {
+        function mobileNav(page, targetId, event) {
+            if (event) event.preventDefault();
             closeMobileMenu();
             // Small delay so the menu closes before the scroll/switch
-            setTimeout(() => showPage(page), 120);
+            setTimeout(() => showPage(page, targetId), 120);
         }
 
         // Close menu if user clicks outside it
